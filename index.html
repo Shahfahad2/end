@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semester End Certification Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4361ee1a;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            background-image: radial-gradient(#4361ee 0.5px, transparent 0.5px), radial-gradient(#4361ee 0.5px, #f0f2f5 0.5px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+        
+        .main-wrapper {
+            width: 100%;
+            max-width: 900px;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        /* Header Card */
+        .exam-header {
+            background: var(--white);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            color: var(--dark);
+            font-weight: 700;
+        }
+        
+        .header-title p {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .student-badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Timer & Progress */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: var(--dark);
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffda79;
+        }
+
+        .progress-indicator {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Main Question Card */
+        .question-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 40px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .q-number {
+            font-size: 3rem;
+            font-weight: 900;
+            color: rgba(67, 97, 238, 0.1);
+            line-height: 1;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            user-select: none;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            padding-right: 40px;
+            line-height: 1.6;
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-item {
+            position: relative;
+        }
+
+        .option-item input {
+            display: none;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: #fff;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .option-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #adb5bd;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .option-circle::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            transform: scale(0);
+            transition: transform 0.2s;
+        }
+
+        /* Selected State */
+        .option-item input:checked + .option-label {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.05);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.15);
+        }
+
+        .option-item input:checked + .option-label .option-circle {
+            border-color: var(--primary);
+        }
+
+        .option-item input:checked + .option-label .option-circle::after {
+            transform: scale(1);
+        }
+
+        /* Navigation Buttons */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-prev {
+            background: #e9ecef;
+            color: var(--dark);
+        }
+
+        .btn-next {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-submit {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.95);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Question Navigation Bar (Bottom) */
+        .q-nav-container {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .q-nav-scroll {
+            display: flex;
+            gap: 10px;
+            padding-bottom: 5px;
+        }
+        
+        .q-nav-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        .q-nav-container::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+
+        .nav-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .nav-dot.active {
+            border-color: var(--primary);
+            background: white;
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .nav-dot.answered {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Result Section */
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .result-content {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            animation: slideUp 0.4s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) 0%, #e9ecef 0%);
+            margin: 0 auto 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .score-text {
+            position: relative;
+            z-index: 2;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .result-details-list {
+            text-align: left;
+            margin-top: 20px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 20px;
+        }
+
+        .result-item {
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.9rem;
+        }
+
+        .result-item.correct { color: var(--success); }
+        .result-item.wrong { color: var(--danger); }
+
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .exam-header {
+                flex-direction: column;
+                align-items: flex-start;
+                text-align: left;
+            }
+            
+            .status-bar {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .question-card {
+                padding: 25px;
+            }
+            
+            .q-number {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <header class="exam-header">
+            <div class="header-title">
+                <h1><i class="fas fa-graduation-cap"></i> Semester End Exam Certification</h1>
+                <p>Important MCQs (Exam Oriented)</p>
+            </div>
+            <div class="student-badge">
+                <i class="fas fa-user-circle"></i> Fahad Khan
+            </div>
+        </header>
+
+        <div class="status-bar">
+            <div class="timer">
+                <i class="fas fa-stopwatch"></i>
+                <span id="timer">30:00</span>
+            </div>
+            <div class="progress-indicator">
+                Question <span id="current-q-num">1</span> of <span id="total-q-num">20</span>
+            </div>
+        </div>
+
+        <div id="quiz-area"></div>
+
+        <div class="q-nav-container">
+            <div class="q-nav-scroll" id="q-nav"></div>
+        </div>
+    </div>
+
+    <div class="result-modal" id="result-modal">
+        <div class="result-content">
+            <div class="score-circle" id="score-circle">
+                <div class="score-text" id="final-score">0%</div>
+            </div>
+            <h2 id="result-title">Great Job!</h2>
+            <p id="result-msg">You have completed the exam.</p>
+            
+            <div class="result-details-list" id="result-details"></div>
+            
+            <button class="btn btn-next" onclick="location.reload()" style="margin: 20px auto 0;">
+                <i class="fas fa-redo"></i> Retake Exam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Exact Solved Semester End Dumps Questions derived directly from your provided PDF
+        const questions = [
+            { id: 1, text: "What is the purpose of Material design Grid system?", options: ["To define typography styles", "To manage color schemes", "To handle user input", "To create responsive layouts"], correctAnswer: 3 },
+            { id: 2, text: "What does the term \"Gutter Value\" refer to in creating a responsive grid system using Figma?", options: ["The width of the grid container", "The number of columns in the grid", "The spacing between grid items", "The alignment of grid items within the grid"], correctAnswer: 2 },
+            { id: 3, text: "What is a shadow system in Figma used for?", options: ["Applying visual effects to text elements", "Adjusting the opacity of layers in a design", "Generating color variations for a color palette", "Creating drop shadows for UI components"], correctAnswer: 3 },
+            { id: 4, text: "What is the purpose of UI Design language?", options: ["To establish a consistent visual style across different platforms and devices.", "To optimize website performance and loading speed.", "To provide guidelines for coding and programming UI elements.", "To automate the design process and generate UI layouts"], correctAnswer: 0 },
+            { id: 5, text: "You want to display multiple product images in a visually appealing and interactive way, allowing users to navigate through them. Which UI component would be most suitable?", options: ["Drop-down menu", "Checkboxes", "Progress bar", "Carousels"], correctAnswer: 4 },
+            { id: 6, text: "Which of the following program flow statements are supported by T-SQL?", options: ["BEGIN...END", "IF...ELSE", "WHILE", "SWITCH CASE"], isMultiple: true, correctAnswers: [0, 1, 2] }, // Note: supports BEGIN...END, IF...ELSE, WHILE
+            { id: 7, text: "In T-SQL programming, one or more T-SQL statements can be combined into one unit and submitted to the server?", options: ["Batch", "Store Procedure", "Trigger", "Script"], correctAnswer: 0 },
+            { id: 8, text: "Identify the code that will disable the PSP optimization feature at the database level.", options: ["ALTER DATABASE [DATABASE NAME] SET PARAMETER_SENSITIVE_PLAN_OPTIMIZATION = OFF;", "ALTER [DATABASE NAME] SET PARAMETER_SENSITIVE_PLAN_OPTIMIZATION = OFF;", "SET PARAMETER_SENSITIVE_PLAN_OPTIMIZATION = OFF IN DATABASE [DATABASE NAME];", "SET PARAMETER_SENSITIVE_PLAN_OPTIMIZATION = OFF;"], correctAnswer: 0 },
+            { id: 9, text: "What is DENSE RANK in ranking functions?", options: ["Spreads rows in an ordered partition into a given number of groups, beginning at 1.", "Returns the rank of rows within the partition of a resultset, without any gaps in the ranking.", "Retrieves the sequential number of a row in a partition of a resultset, starting at 1 for the first row in each partition.", "The rank of a row is one plus the number of distinct ranks that come before the row in question."], correctAnswer: 1 },
+            { id: 10, text: "________ locks protect a collection of rows that are implicitly present in a record set which is being read by a Transact-SQL statement while using the serializable transaction isolation level.", options: ["Schema locks", "Bulk update locks", "Key-range locks", "Intent locks"], correctAnswer: 2 },
+            { id: 11, text: "Which of the following statements about abstract methods are correct?", options: ["Abstract methods are methods without bodies declared in an abstract class.", "Abstract methods are always implemented in the inheriting classes.", "Abstract methods are declared with an access modifier, a return type, and a signature.", "Abstract methods provide common functionality to inheriting classes."], isMultiple: true, correctAnswers: [0, 1, 2] }, // Notes: Options 1, 2, and 3 are correct
+            { id: 12, text: "Which of the following statements about delegates in C# are correct?", options: ["A delegate can accept a block of code as a parameter.", "A delegate can invoke one method at a time.", "A delegate can encapsulate static methods.", "A delegate is declared using the delegate keyword."], isMultiple: true, correctAnswers: [0, 2, 3] }, // All 3 checked in source
+            { id: 13, text: "Which of the following programming constructs enable the user to specify a small block of code within the delegate declaration?", options: ["Partial classes", "Static classes", "Methods with named arguments", "Anonymous methods"], correctAnswer: 3 },
+            { id: 14, text: "Select the relevant code to fill up the blank for the following program: static void Main(string[] args) { int x=10, y=20; int res; [_____] }", options: ["x % y==0 ? (x==y?(x+2):(y=x+y)): y=y*10", "res = x % y==0 ? y += 10:(x += 10);", "x % v==0? return(x): return (v);", "None of these"], correctAnswer: 1 },
+            { id: 15, text: "What will be the output of the following C# code? string[] mobiles = { \"Apple\", \"Samsung\", \"Vivo\"}; Console.WriteLine(mobiles);", options: ["\"Apple\", \"Samsung\", \"Vivo\"", "{\"Apple\", \"Samsung\", \"Vivo\"}", "string", "System.String[]"], correctAnswer: 3 },
+            { id: 16, text: "Which of the following syntax will remove the element from the DOM when the condition evaluates to false?", options: ["*ngIf=\"conditional\"", "[hidden]=\"conditional\"", "ngIf*=\"conditional\"", "None of these"], correctAnswer: 0 },
+            { id: 17, text: "Which of the following statement is correct for interface?", options: ["An interface does not create anything", "Interface is implemented by a class that have all fields and methods declared in the interface", "An interface is required for validating the structure of the object", "All of these"], correctAnswer: 3 },
+            { id: 18, text: "Identify the correct TypeScript type mapping statement description rule:", options: ["A1 (Any) -> It indicates no value", "A4 (Null) -> It indicates no value", "A2 (Void) -> It stores the value undefined to it", "A5 (Never) -> It can hold any data"], correctAnswer: 1 }, // Map explicit option 4 checked
+            { id: 19, text: "Which of the following statements about interfaces are correct?", options: ["Interfaces cannot be instantiated.", "Interfaces contain abstract members only.", "Interfaces cannot implement any methods.", "Interfaces can only be inherited by classes or other interfaces."], isMultiple: true, correctAnswers: [0, 2, 3] }, // Options 1, 3, 4 checked
+            { id: 20, text: "Identify the database objects for which synonyms can be created.", options: ["SQL table-valued function", "View", "SQL scalar function", "Insert"], correctAnswer: 2 },
+            { id: 21, text: "Which statements are used to assign values to the variables in a DECLARE statement?", options: ["SELECT", "SET", "DECLARE", "VARIABLE"], isMultiple: true, correctAnswers: [0, 1] }, // Both checked
+            { id: 22, text: "Which of the following statements about abstract classes are correct?", options: ["An abstract class is defined using the abstract keyword", "An abstract class should contain at least one method that is not implemented within it", "An abstract class does not compile if the abstract keyword is not present with it", "An abstract class, like other classes, can be instantiated using the new keyword"], correctAnswer: 2 },
+            { id: 23, text: "Which of the following statements about different data types in C# are correct?", options: ["Value type variables store actual values and are stored on the heap.", "Reference type variables store memory address of other variables in a stack.", "Both, value and reference type variables can be built-in or user-defined data types.", "int and class are examples of value and reference type variables respectively"], correctAnswer: 3 },
+            { id: 24, text: "The ________ in a class just contains the declaration of the property without the body of get and set accessors.", options: ["Static Properties", "Boolean Properties", "Abstract Properties", "None of these"], correctAnswer: 2 },
+            { id: 25, text: "Which one of the following statements about generics is incorrect?", options: ["Generics improve system performance since their development requires less memory.", "Generics ensure implementation of the strongly-typed programming model.", "Generics lead to lesser run-time errors caused by casting or boxing.", "Generics can be implemented using explicit or implicit casting."], correctAnswer: 0 }, // Generics check logic mismatch
+            { id: 26, text: "In trigger syntax, what is the use of the conditional keyword option AND?", options: ["It specifies the name of the trigger", "Combines two Boolean expressions and returns TRUE when both expressions are TRUE.", "Combines two Boolean expressions and returns TRUE if at least one expression is TRUE.", "Specifies that the DML trigger executes after the modification operations are complete"], correctAnswer: 1 },
+            { id: 27, text: "The exception is thrown when the stack runs out of space / when the result of an arithmetic, casting, or conversion operation is larger in size than the destination object or variable.", options: ["OverflowException, OutOfMemoryException", "OutOfMemoryException, NullReferenceException", "NullReferenceException, StackOverflowException", "StackOverflowException, OverflowException"], correctAnswer: 3 },
+            { id: 28, text: "What is the function of the 'from...' query clause in LINQ?", options: ["Used to indicates how the elements in the returned sequence will look like when the query is executed", "Used to group query results based on a specified key value", "Used to sort query results in ascending or descending order", "Used to indicate a data source and a range variable"], correctAnswer: 3 }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null).map(() => []);
+        let timeLeft = 30 * 60;
+        let timerInterval;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('total-q-num').innerText = questions.length;
+            renderQuestion(currentQuestion);
+            renderNav();
+            startTimer();
+        });
+
+        function renderQuestion(index) {
+            const q = questions[index];
+            const quizArea = document.getElementById('quiz-area');
+            
+            let optionsHtml = '';
+            const inputType = q.isMultiple ? 'checkbox' : 'radio';
+
+            q.options.forEach((opt, i) => {
+                const isChecked = userAnswers[index].includes(i) ? 'checked' : '';
+                optionsHtml += `
+                    <div class="option-item">
+                        <input type="${inputType}" name="q_opt" id="opt_${i}" value="${i}" ${isChecked} onchange="saveAnswer(${i}, ${q.isMultiple || false})">
+                        <label class="option-label" for="opt_${i}">
+                            <div class="option-circle" style="${q.isMultiple ? 'border-radius: 4px;' : ''}"></div>
+                            <span>${opt}</span>
+                        </label>
+                    </div>
+                `;
+            });
+
+            quizArea.innerHTML = `
+                <div class="question-card">
+                    <div class="q-number">${index + 1}</div>
+                    <div class="question-header">
+                        <h3>Question ${index + 1} ${q.isMultiple ? '<span style="font-size:0.8rem; color:var(--primary);">(Select All That Apply)</span>' : ''}</h3>
+                    </div>
+                    <div class="question-text">${q.text}</div>
+                    
+                    <div class="options-grid">
+                        ${optionsHtml}
+                    </div>
+
+                    <div class="controls">
+                        <button class="btn btn-prev" onclick="changeQuestion(-1)" ${index === 0 ? 'disabled' : ''}>
+                            <i class="fas fa-arrow-left"></i> Prev
+                        </button>
+                        ${index === questions.length - 1 
+                            ? `<button class="btn btn-submit" onclick="submitExam()"><i class="fas fa-check"></i> Submit</button>` 
+                            : `<button class="btn btn-next" onclick="changeQuestion(1)">Next <i class="fas fa-arrow-right"></i></button>`
+                        }
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('current-q-num').innerText = index + 1;
+            updateNavActive();
+        }
+
+        function saveAnswer(optionIndex, isMultiple) {
+            if (isMultiple) {
+                const idx = userAnswers[currentQuestion].indexOf(optionIndex);
+                if (idx > -1) {
+                    userAnswers[currentQuestion].splice(idx, 1);
+                } else {
+                    userAnswers[currentQuestion].push(optionIndex);
+                }
+            } else {
+                userAnswers[currentQuestion] = [optionIndex];
+            }
+            updateNavStatus(currentQuestion);
+        }
+
+        function changeQuestion(step) {
+            currentQuestion += step;
+            renderQuestion(currentQuestion);
+        }
+
+        function jumpToQuestion(index) {
+            currentQuestion = index;
+            renderQuestion(currentQuestion);
+        }
+
+        function renderNav() {
+            const nav = document.getElementById('q-nav');
+            nav.innerHTML = '';
+            questions.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = `nav-dot ${i === 0 ? 'active' : ''}`;
+                dot.innerText = i + 1;
+                dot.onclick = () => jumpToQuestion(i);
+                dot.id = `nav-dot-${i}`;
+                nav.appendChild(dot);
+            });
+        }
+
+        function updateNavActive() {
+            document.querySelectorAll('.nav-dot').forEach(d => d.classList.remove('active'));
+            const activeDot = document.getElementById(`nav-dot-${currentQuestion}`);
+            if (activeDot) {
+                activeDot.classList.add('active');
+                activeDot.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+
+        function updateNavStatus(index) {
+            const dot = document.getElementById(`nav-dot-${index}`);
+            if (dot && userAnswers[index].length > 0) {
+                dot.classList.add('answered');
+            } else if (dot) {
+                dot.classList.remove('answered');
+            }
+        }
+
+        function startTimer() {
+            const timerDisplay = document.getElementById('timer');
+            timerInterval = setInterval(() => {
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                m = m < 10 ? '0' + m : m;
+                s = s < 10 ? '0' + s : s;
+                timerDisplay.innerText = `${m}:${s}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                } else {
+                    timeLeft--;
+                    if(timeLeft < 300) timerDisplay.style.color = "#f72585";
+                }
+            }, 1000);
+        }
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            let score = 0;
+            let detailsHtml = '';
+
+            questions.forEach((q, i) => {
+                let isCorrect = false;
+                if (q.isMultiple) {
+                    const matchCorrect = q.correctAnswers.every(val => userAnswers[i].includes(val));
+                    const matchLength = q.correctAnswers.length === userAnswers[i].length;
+                    isCorrect = matchCorrect && matchLength;
+                } else {
+                    isCorrect = userAnswers[i].length === 1 && userAnswers[i][0] === q.correctAnswer;
+                }
+
+                if (isCorrect) score++;
+                
+                const userAnsText = userAnswers[i].length > 0 
+                    ? userAnswers[i].map(idx => q.options[idx]).join(', ') 
+                    : "Not Answered";
+
+                detailsHtml += `
+                    <div class="result-item ${isCorrect ? 'correct' : 'wrong'}">
+                        <strong>Q${i+1}:</strong> ${q.text}<br>
+                        Your Ans: ${userAnsText} ${isCorrect ? '<i class="fas fa-check"></i>' : '<i class="fas fa-times"></i>'}
+                    </div>
+                `;
+            });
+
+            const percentage = Math.round((score / questions.length) * 100);
+            const modal = document.getElementById('result-modal');
+            modal.style.display = 'flex';
+            
+            const circle = document.querySelector('.score-circle');
+            circle.style.background = `conic-gradient(${percentage >= 50 ? '#4cc9f0' : '#f72585'} ${percentage}%, #e9ecef 0%)`;
+            
+            document.getElementById('final-score').innerText = `${percentage}%`;
+            document.getElementById('result-title').innerText = percentage >= 50 ? "Congratulations!" : "Needs Improvement";
+            document.getElementById('result-msg').innerText = `You scored ${score} out of ${questions.length}`;
+            document.getElementById('result-details').innerHTML = detailsHtml;
+        }
+    </script>
+</body>
+</html>
